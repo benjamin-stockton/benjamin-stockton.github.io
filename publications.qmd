@@ -4,12 +4,18 @@
 :::
 
 :::::::::::::: {#refs .references .csl-bib-body .hanging-indent entry-spacing="1" line-spacing="2"}
+::: {#ref-stocktonSubmittedSDL .csl-entry}
+**Stockton, B.**, Gupta, S., Harel, O., & Sinharay, S. (Ed.). (2026). *[Data
+Confidentiality, Differential Privacy, and Statistical Disclosure
+Control.]{.nocase} [Encyclopedia of Social Measurement]{.nocase}* (2nd
+Edition). Elsevier. <https://doi.org/10.1016/B978-0-443-26629-4.00170-2>
+:::
+
 ::: {#ref-stocktonInterruptedTimeSeries2026 .csl-entry}
 **Stockton, B.**, Kahn, L. G., Mehta-Lee, S. S., & Hade, E. M. (2026).
 [(Submitted to *Statistical Methods in Medical Research*)]{.nocase}
-Interrupted time series analysis of count data with nuisance
-interruptions. In *arXiv.org*. arXiv.
-<https://doi.org/10.48550/arXiv.2607.19493>
+Interrupted Time Series Analysis Of Count Data With Nuisance
+Interruptions. *arXiv.org*. <https://doi.org/10.48550/arXiv.2607.19493>
 :::
 
 ::: {#ref-stocktonCommentaryResurrectingCompletecase2026 .csl-entry}
@@ -22,17 +28,19 @@ unresolved. *American Journal of Epidemiology*, *195*(6), 1779--1781.
 ::: {#ref-stocktonClarifyingIdentificationEstimation2025 .csl-entry}
 **Stockton, B.**, Santacatterina, M., Mandal, S., Cleland, C. M., Hade, E.
 M., Illenberger, N., Meropol, S., Troxel, A. B., Petkova, E., Yu, C., &
-Tarpey, T. (2026). *[(Submitted to *Statistical Methods in Medical
-Research*)]{.nocase} Clarifying the role of placebo response
+Tarpey, T. (2026). [(Submitted to *Statistical Methods in Medical
+Research*)]{.nocase} [Clarifying the role of placebo response
 classification in the analysis of the Sequential Parallel Comparison
-Design*. *arXiv:2511.19677*. <https://doi.org/10.48550/arXiv.2511.19677>
+Design]{.nocase}. *arXiv.org*.
+<https://doi.org/10.48550/arXiv.2511.19677>
 :::
 
 ::: {#ref-stocktonInProgressCh2 .csl-entry}
-**Stockton, B.**, & Harel, O. (2026). [(Accepted by the [Journal of Applied
+**Stockton, B.**, & Harel, O. (2026). [(In Press at the [Journal of Applied
 Statistics]{.nocase})]{.nocase} [Incomplete Angular Time Series
 Imputation with a Projected Normal Autoregressive Process and Exogenous
 Predictors]{.nocase}. *Journal of Applied Statistics*.
+<https://doi.org/10.1080/02664763.2026.2718688>
 :::
 
 ::: {#ref-guptaCompData2025 .csl-entry}
@@ -40,13 +48,6 @@ Gupta, S., **Stockton, B.**, & Harel, O. (2025). [Adapting Multiple
 Imputation for Compositional Survey Data]{.nocase}. *American Journal of
 Undergraduate Research*, *22*, 13--29.
 <https://doi.org/10.33697/ajur.2025.146>
-:::
-
-::: {#ref-stocktonSubmittedSDL .csl-entry}
-**Stockton, B.**, Gupta, S., Harel, O., & Sinharay, S. (Ed.). (2025). *[Data
-Confidentiality, Differential Privacy, and Statistical Disclosure
-Control.]{.nocase} [Encyclopedia of Social Measurement]{.nocase}* (2nd
-Edition). Elsevier.
 :::
 
 ::: {#ref-stocktonInProgressCh13 .csl-entry}
@@ -58,7 +59,7 @@ Predictors]{.nocase}*.
 ::: {#ref-stocktonInProgressCountITS .csl-entry}
 **Stockton, B.**, Kahn, L., Mehta-Lee, S., & Hade, E. (2025). *(In Progress)
 [Assessing the Impacts of Texas's Six-Week Abortion Ban on Maternal
-Morbiity Using Electronic Health Records]{.nocase}*.
+Morbidity Using Electronic Health Records]{.nocase}*.
 :::
 
 ::: {#ref-stocktonInProgressCrim2 .csl-entry}
