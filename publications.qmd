@@ -43,6 +43,16 @@ Predictors]{.nocase}. *Journal of Applied Statistics*.
 <https://doi.org/10.1080/02664763.2026.2718688>
 :::
 
+::: {#ref-stocktonSubmittedDCS .csl-entry}
+**Stockton, B.**, Strange, C. C., Harel, O., Ed. by Berryessa, C.,
+Ricciardelli, R., St. Louis, Stacie, & Appleton, C. (2026). *[(Submitted
+to the DCS Handbook)]{.nocase} [The Target Study Framework: Strategies
+to Reduce Selection Bias in Estimates of Racial Disparities in
+Sentencing and Corrections Research]{.nocase}. [Handbook on Corrections
+& Sentencing Methods]{.nocase}* (12th Edition). American Society of
+Criminology Division of Corrections and Sentencing Handbook Series.
+:::
+
 ::: {#ref-guptaCompData2025 .csl-entry}
 Gupta, S., **Stockton, B.**, & Harel, O. (2025). [Adapting Multiple
 Imputation for Compositional Survey Data]{.nocase}. *American Journal of
@@ -60,13 +70,6 @@ Predictors]{.nocase}*.
 **Stockton, B.**, Kahn, L., Mehta-Lee, S., & Hade, E. (2025). *(In Progress)
 [Assessing the Impacts of Texas's Six-Week Abortion Ban on Maternal
 Morbidity Using Electronic Health Records]{.nocase}*.
-:::
-
-::: {#ref-stocktonInProgressCrim2 .csl-entry}
-Strange, C. C., **Stockton, B.**, Zvonkovich, J., & Harel, O. (2025). *(In
-Progress) [Multiple Imputation Using Pattern-mixture Modeling]{.nocase}
-to Assess the Sensitivity of Race/Ethnicity Effect Estimates in
-[Sentencing Given Non-ignorable Incomplete Data]{.nocase}*.
 :::
 
 ::: {#ref-sidiNoninferiorityClinicalTrials2024 .csl-entry}

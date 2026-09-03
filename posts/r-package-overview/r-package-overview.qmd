@@ -1,0 +1,824 @@
+---
+title: "Incomplete Angular Data R Packages: pnregstan and imputeangles"
+author: 
+    - name: Benjamin Stockton
+      email: benjamin.stockton.stats@gmail.com
+      orcid: 0000-0002-3820-5293
+date: 2024-10-24
+date-modified: 2026-09-03
+abstract: "In this post, I provide a brief outline of how the R packages pnregstan and imputeangles packages interface with the R package mice to perform imputation of incomplete angular data. The two packages are available on GitHub."
+keywords: missing data, multiple imputation, directional data, Bayesian statistics
+format: 
+    html:
+        code-fold: true
+        code-summary: "Show code"
+        code-tools: true
+        code-overflow: wrap
+        number-depth: 3
+        toc: true
+        toc-location: left
+        toc-expand: 2
+        toc-depth: 3
+        link-external-newwindow: true
+        citations-hover: true
+        df-print: paged
+    # tandf-pdf:
+    #     keep-tex: true   
+    #     include-in-header:  
+    #     - text: |
+    #         \usepackage{amsfonts}
+    #         \usepackage{amsmath}
+    #         \usepackage[ruled]{algorithm2e}
+    pdf:
+        number-sections: false
+        number-depth: 2
+        documentclass: article
+        keep-tex: true
+        linkcolor: "blue"
+        geometry: 
+            - top=1in
+            - left=1in
+            - right=1in
+            - bottom=1in
+            - letterpaper
+        # cite-method: natbib
+        # biblio-style: authoryear
+editor: source
+execute: 
+  cache: true
+  echo: true
+  warning: false
+  results: "hold"
+bibliography: 'ref.bib'
+fig-height: 4
+fig-width: 7
+draft: false
+cache: true
+categories: [missing-data, angular-data, r-packages]
+---
+
+::: {.callout-note}
+I recently found this post I wrote a couple years ago about the packages I created for my dissertation. It has some useful documentation on the package structure and interfacing so I wanted to put it up here.
+:::
+
+---
+
+## Overview {#sec-overview}
+
+I have developed the `imputeangles` and `pnregstan` packages to provide an interface to fit angular regression models to impute incomplete angular data with the `mice` R package [@vanbuurenMiceMultivariateImputation2011]. The packages have two distinct purposes:
+
+1.  `pnregstan` provides R functions to **fit angular regression models** with Stan [@stanStanModelingLanguage2023], **simulate from angular models** with Stan, and internal helper functions to pre-process data for model fitting (largely ensuring the angles are between 0 and $2\pi$ and that the predictors are properly formatted).[^1]
+2.  `imputeangles` provides the **functions to interface with the** `mice()` **function** in `mice` that performs multiple imputation by chained equations. Each of these functions is formatted as `mice.impute.*()` where `*` is the name of the imputation method. This package also contains functions for visualizing imputations.[^2]
+
+[^1]: Available at: <https://github.com/benjamin-stockton/pnregstan>
+
+[^2]: Available at: <https://github.com/benjamin-stockton/imputeangles>
+
+<!-- Insert Mermaid diagram here -->
+
+In the remaining sections of this post, I detail the structures of these packages (as of 10/25/2024), how they interface with `mice` including working examples with simulated data, and how they are applied in the simulations used in my dissertation.
+
+## `pnregstan` Package Structure {#sec-pnregstan}
+
+The package file structure is as follows:
+
++------------------+---------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+
+| Parent directory | File Name                                   | Purpose/Contents                                                                                                          |
++==================+=============================================+===========================================================================================================================+
+| inst/stan/       | geostat_reg_gp.stan                         | Implementations of the various angular regression models in Stan.                                                         |
+|                  |                                             |                                                                                                                           |
+|                  | geostat_sim_gp.stan                         |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | jpgpmgp_geostat.stan                        |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | jpgpmgp_reg_imp2.stan                       |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | jpgpmgp_reg_inc.stan                        |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | jpgpmgp_sim.stan                            |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pgp_geostat_reg.stan                        |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pgp_geostat_reg_inc.stan                    |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pgp_geostat_sim.stan                        |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pgp_reg_sim.stan                            |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pn_arx_gen_inc.stan                         |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pn_arx_id_inc.stan                          |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pn_arx_id_process.stan                      |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pn_arx_process.stan                         |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | proj_normal_general_circ_reg.stan           |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | proj_normal_identity_reg.stan               |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | vm_brms_reg.stan                            |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | wang_gelfand_pgp.stan                       |                                                                                                                           |
++------------------+---------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+
+| inst/stan/       | geostat_reg_gp                              | Executables for the Stan models.                                                                                          |
+|                  |                                             |                                                                                                                           |
+|                  | geostat_sim_gp                              |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | jpgpmgp_geostat                             |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | jpgpmgp_reg_imp2                            |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | jpgpmgp_reg_inc                             |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | jpgpmgp_sim                                 |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pgp_geostat_reg                             |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pgp_geostat_reg_inc                         |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pgp_geostat_sim                             |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pgp_reg_sim                                 |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pn_arx_gen_inc                              |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pn_arx_id_inc                               |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pn_arx_id_process                           |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pn_arx_process                              |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | proj_normal_general_circ_reg                |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | proj_normal_identity_reg                    |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | vm_brms_reg                                 |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | wang_gelfand_pgp                            |                                                                                                                           |
++------------------+---------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+
+| R/               | angle_to_unit_vec.R                         | R wrapper functions to fit the Stan models or simulate data from angular models.                                          |
+|                  |                                             |                                                                                                                           |
+|                  | fit_gp_geostat_reg.R                        |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_jpgpmgp_reg_inc.R                       |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_pgp_geostat.R                           |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_pgp_geostat_reg.R                       |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_pgp_geostat_reg_inc.R                   |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_pn_arx_id_inc_model.R                   |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_pn_arx_id_model.R                       |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_pnreg_gen_model.R                       |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_pnreg_identity_model.R                  |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_vm_brms_model.R                         |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | gp_geostat_sim_data.R                       |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | package.R                                   |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pgp_geostat_reg_sim_data.R                  |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pgp_geostat_sim_data.R                      |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pn_arx_sim_data.R                           |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pnreg_sim_data.R                            |                                                                                                                           |
++------------------+---------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+
+| man/             | angle_to_unit_vec.Rd                        | Documentation files for all functions in the package.                                                                     |
+|                  |                                             |                                                                                                                           |
+|                  | create_gp_geostat_reg_data_list.Rd          |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | create_grid_df.Rd                           |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | create_jpgpmgp_geostat_reg_inc_data_list.Rd |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | create_pgp_geostat_data_list.Rd             |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | create_pgp_geostat_reg_data_list.Rd         |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | create_pgp_geostat_reg_inc_data_list.Rd     |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_gp_geostat_reg.R                        |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_jpgpmgp_reg_inc.R                       |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_pgp_geostat.R                           |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_pgp_geostat_reg.R                       |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_pgp_geostat_reg_inc.R                   |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_pn_arx_id_inc_model.R                   |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_pn_arx_id_model.R                       |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_pnreg_gen_model.R                       |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_pnreg_identity_model.R                  |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | fit_vm_brms_model.R                         |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | gp_geostat_sim_data.R                       |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | package.R                                   |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pgp_geostat_reg_sim_data.R                  |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pgp_geostat_sim_data.R                      |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pn_arx_sim_data.R                           |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pnreg_sim_data.R                            |                                                                                                                           |
++------------------+---------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+
+| tests/           | test\_\*.R                                  | Test files are named in the convention of `test_*.R` where `*` is one of the R file names in the `R/` directory.          |
+|                  |                                             |                                                                                                                           |
+|                  |                                             | Test files to perform unit testing on all of the R functions to verify they function as expected under reasonable inputs. |
++------------------+---------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+
+| configure/       |                                             | Stan configuration created by the `instantiate` package.                                                                  |
++------------------+---------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+
+| /                | DESCRIPTION                                 | Various files for the package construction and display in R's package list.                                               |
+|                  |                                             |                                                                                                                           |
+|                  | LICENSE                                     |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | LICENSE.md                                  |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | NAMESPACE                                   |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | NOTICE                                      |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | README.Rmd                                  |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | README.md                                   |                                                                                                                           |
+|                  |                                             |                                                                                                                           |
+|                  | pnregstan.Rproj                             |                                                                                                                           |
++------------------+---------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+
+
+: `pnregstan` package file structure.
+
+The Stan models are pre-compiled with the `instantiate` and `cmdstanr` R packages [@gabryCmdstanrInferfaceCmdStan2023; @landauInstantiatePreCompiledCmdStan2024] allowing for easy transportation of the executables without requiring the model to be recompiled upon each model fit call. This is essential for the multiple imputation application as the imputation model will need to be fit $M \times Q$ where $M$ is the number of imputations and $Q$ is the number of cycles of the MICE algorithm (set by the `maxit` argument).
+
+Several of the models in this package have not yet been validated by extensive simulation studies, but have been checked against single simulated data sets. These models include the joint projected Gaussian process multivariate Gaussian process spatial models in the files named `jpgpmgp_*.stan`.
+
+The R files in this package are largely used to fit the models (prefix `fit_`), to simulate data (suffix `_sim_data`), or create a data structure or data list (prefix `create_`). All file and function names are descriptive of what the function does.
+
+Note that nearly all of the models in this package assume the data are complete with the exceptions of the files with `_inc` or `_imp` in the file name (standing for "incomplete" or "imputation"). In the cases where the data are incomplete, the models perform data augmentation. The `mice()` function will pass complete data to the `pnregstan` package by the formatting steps performed by `imputeangles` functions named `mice.impute.*()`.
+
+### Projected Normal Model Fitting with Stan
+
+For exposition consider the simple case of iid symmetric and unimodal angular random variables $\theta_i \overset{iid}{\sim} PN(\mu, \mathbf{I}_2)$ for $i = 1, \dots, N$ with location parameter $\mu = (0,1)$ which corresponds to a mean direction of $\pi / 2.$ To estimate the parameter $\mu$ using Bayesian inference, @nunez-antonioBayesianAnalysisDirectional2005 proposed first estimating a latent length $l_i$ such that $\mathbf{w}_i = l_i(\cos\theta_i, \sin\theta_i)' \sim N_2(\mu, \mathbf{I}_2).$ Since the parameter $\mu$ of the projected normal distribution corresponds to the parameter $\mu$ of a latent bivariate normal distribution, the estimation can then take place on the bivariate normal vectors as MCMC will integrate out the latent lengths.
+
+To accomplish this in Stan, a slightly different coding approach must be taken compared to that proposed by @nunez-antonioBayesianAnalysisDirectional2005 due to the No U-Turn Sampler rather than the more traditional Gibbs or Metropolis-Hastings samplers. See the [Stan Reference Manual Section "Statements"](https://mc-stan.org/docs/reference-manual/statements.html#increment-log-prob.section) for extensive discussion of the design of Stan's execution. As a brief overview, every "distribution statement" of the form (or similar that uses `var ~ distribution()`):
+
+``` stan
+y ~ normal(mu, sigma);
+```
+
+is behind the scenes constructing an increment to the log posterior density `target` distribution evaluated at the value of the data on the left of `~` given the parameters on the right of `~`. In other words, the statement `y ~ normal(mu, sigma)` becomes:
+
+``` stan
+target += normal_lpdf(y | mu, sigma);
+```
+
+> "In Stan, a distribution statement is merely a notational convenience following the typical notation used to present models in the literature. \[...\]"
+>
+> "Stan models can mix distribution statements and log probability increment statements. Although statistical models are usually defined with distributions in the literature, there are several scenarios in which we may want to code the log likelihood or parts of it directly, for example, due to computational efficiency (e.g. censored data model) or coding language limitations (e.g. mixture models in Stan). This is possible with log probability increment statements."
+
+In the projected normal model with independent observations and no covariates, the model is structured as:
+
+``` stan
+// The input data is a array 'U' of size 'N x 2'.
+data {
+  int<lower=0> N;
+  matrix[N, 2] U;
+}
+
+transformed data {
+    matrix[2,2] I_2 = identity_matrix(2);
+}
+
+// The parameters accepted by the model. Our model
+// accepts two parameters 'mu' and 'latent lengths'.
+parameters {
+  vector[2] mu;
+  vector<lower=0>[N] latent_lengths;
+}
+
+transformed parameters {
+    matrix[N, 2] W;
+    
+    W = diag_pre_multiply(latent_lengths, U);
+}
+
+// The model to be estimated. We model the output
+// 'Y' to be multivariate normal-ly distributed with mean 'mu'
+// and identity covariance.
+model {
+    // Priors
+    mu ~ normal(0, 100);
+    
+    // latent length prior is truncated at 0 automatically by Stan
+    latent_lengths ~ normal(0, 10);
+    
+    // Latent Length sampling
+    for (i in 1:N) {
+        real A = dot_self(U[i,]);
+        real B = dot_product(U[i,], mu);
+        target += log(latent_lengths[i]) - 1.0 / 2 * (latent_lengths[i] * A - B)^2;
+    }
+    
+    // Sampling for W
+    for (i in 1:N) {
+        W[i,] ~ multi_normal(mu, I_2);
+    }
+}
+```
+
+In the `model` block, there are two weakly informative normal priors, $\mu_j \sim N(0, 100^2)$ for $j = 1,2$ and $l_i \sim N(0, 10^2)$ for latent lengths $i = 1,\dots, N.$ These are assigned using "distribution statements" as `par ~ normal(mean, sd);`. The sampling step for the latent lengths posterior is accomplished using the full conditional for the parameter which was given in [@nunez-antonioBayesianAnalysisDirectional2005] and implemented using an "increment log density" statement of the form `target += log(p(l[i] | U, mu));`. Finally, the data likelihood for the latent bivariate normal and thus the implied projected normal distribution for the observed data is given by another "distribution statement" `W[i,] ~ multi_normal(mu, I_2);`.
+
+The key part of this model block is that the "distribution statements" for the priors and data likelihood could be replaced by increments to the target density as:
+
+``` stan
+model {
+    // Priors
+    target += normal_lpdf(mu | 0, 100);
+    
+    // latent length prior is truncated at 0 automatically by Stan
+    target += normal_lpdf(latent_lengths | 0, 10);
+    
+    // Latent Length sampling
+    for (i in 1:N) {
+        real A = dot_self(U[i,]);
+        real B = dot_product(U[i,], mu);
+        target += log(latent_lengths[i]) - 1.0 / 2 * (latent_lengths[i] * A - B)^2;
+    }
+    
+    // Sampling for W
+    for (i in 1:N) {
+        target += multi_normal_lpdf(W[i,] | mu, I_2);
+    }
+}
+```
+
+The distributional statements are simply shorthand for familiarity to statisticians and to enhance readibility of the code.
+
+The above model can be extended to more general covariance structures for $\Sigma$ [see for example @wangDirectionalDataAnalysis2013; @hernandez-stumpfhauserGeneralProjectedNormal2017] or time series and spatial data [@wangModelingSpaceSpaceTime2014]. Implementations of these variations are included in `pnregstan`; see GitHub for programming details.
+
+## `imputeangles` Package Structure {#sec-imputeangles}
+
++------------------+-----------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Parent Directory | File Name                   | Purpose/Contains                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
++==================+=============================+==============================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================+
+| R                | impute_pgp_geostat_reg.R    | Functions to interface with `mice` and `pnregstan` follow the naming convention `mice.impute.*()` with the file name sharing the same convention. The convention allows the methods to be recognized by `mice()`. These functions in these files format the data passed from `mice()` to be sent to angular regression models in `pnregstan`. `impute_pgp_geostat_reg.R` is an exception as `mice` doesn't have a good way to pass the location matrix to an imputation function. `plot_angular_imputations.R` provides some visualizations in `ggplot2` to display imputations from `mice`. |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.bpnreg.R        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.pnarx.R         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.pnarxid.R       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.pnarxinc.R      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.pnreggen.R      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.pnregid.R       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.vmbrms.R        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.vmreg.R         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | plot_angular_imputations.R  |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
++------------------+-----------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| man              | bpnreg_draw.Rd              | Documentation for all of the functions in the package.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | construct_modeling_data.Rd  |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | convert2MinusPiPlusPi.Rd    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | impute_pgpreginc.Rd         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | impute_pgpreginc_mc.Rd      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.bpnreg.Rd       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.pnarx.Rd        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.pnarxid.Rd      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.pnarxinc.Rd     |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.pnreggen.Rd     |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.pnregid.Rd      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.vmbrms.Rd       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | mice.impute.vmreg.Rd        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | plot_angular_imputations.Rd |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | posterior_draw_bpnreg.Rd    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | ppd_draws_bpnreg.Rd         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | ppd_draws_vmreg.Rd          |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
++------------------+-----------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| tests            | test\_\*.R                  | Test files are named in the convention of `test_*.R` where `*` is one of the R file names in the `R/` directory.                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             | Test files to perform unit testing on all of the R functions to verify they function as expected under reasonable inputs. Verifies outputs are in the `mids` format from `mice` where necessary.                                                                                                                                                                                                                                                                                                                                                                                             |
++------------------+-----------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| /                | DESCRIPTION                 | Various files for the package construction and display in R's package list.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | LICENSE                     |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | LICENSE.md                  |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | NAMESPACE                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | NOTICE                      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | README.Rmd                  |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | README.md                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  |                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|                  | imputeangles.Rproj          |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
++------------------+-----------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+: `imputeangles` package structure.
+
+The bulk of the external functions in this package are prefixed with `mice.impute.` which is a flag allowing for a function to be recognized by the `mice()` multiple imputation function in the `mice` package. Functions with this naming structure and the appropriate arguments (`y` for response, `x` for covariates, and `ry` for response/missingness indicator for `y`) can be called by `mice` as an univariate imputation model in the chained equations algorithm. All functions with the `mice.impute.` prefix in this package were designed with this implementation in mind.
+
+The `impute_pgpreginc()` does not interface with `mice`, hence the alternative naming structure. This function is solely useful for imputing incomplete spatial angular data using the Projected Gaussian Process geostatistical model [@wangModelingSpaceSpaceTime2014]. A location matrix must be passed to the Stan model called by the function which was not easily implemented given time constraints for completing my dissertation. Instead, this functional alternative was implemented for performing multiple imputation without the benefit of the utilities provided by `mice` such as the `mids` and `mira` objects. Future development work could potentially build or include the required structures to interface with `mice`.
+
+The `plot_angular_imputations()`) was designed to take a `mids` object from `mice()` and display the imputations of an angular variable in several different ways.
+
+## Interfacing with `mice`
+
+The `mice` package [@vanbuurenMiceMultivariateImputation2011] provides many different utilities for assessing and performing multiple imputation and missing data analysis in general. These include the `mids`, `mira`, and `mads` object classes which are for the imputed data, the completed data analyses, and amputed/simulated incompleteness on a data set respectively. Access to these classes is highly beneficial to the analyst, so having the angular imputation models interface with `mice` is a key benefit of the package.
+
+As mentioned in @sec-imputeangles, the `mice.impute.` prefix allows custom imputation functions to be recognized by `mice()`. In `imputeangles` the incomplete angular data `theta` is passed as the response variable `y`, all other variables included in the `predictorMatrix` argument for mice for the row corresponding to `theta` are passed as the matrix `x` with any missing values imputed using the most recent imputation from `mice()`, the missing values in `theta` are indicated by the binary variable `ry` so that observations with missing values can be imputed using the corresponding observations in `x`.
+
+In the cases of `mice.impute.pnarxinc()` and `impute_pgpreginc()`, data augmentation is used to impute the missing values of `theta` within the Stan model's MCMC sampler. These data augmentation imputations are *not* used to make final imputations, but rather to make the posterior draws of all other parameters (e.g. $\beta_{ij}$ and $\phi_{ij}$ for the PN ARX model) conditional on the full data set (complete and incomplete observations) to then make posterior predictive draws using those parameter draws to serve as final imputations at the end of sampling. When these models are run with `maxit` set to a value $\geq 2,$ then the imputations from the posterior predictive distribution are replaced with each new cycle until `maxit` is reached with the final cycle's imputations serving as the final imputations returned by `mice()`.
+
+### Working Example
+
+As a working example, I consider a simulated set of time series $\mathbf{Y} = (Y_0,\dots, Y_T)'$, $\Theta = (\theta_0,\dots, \theta_T)'$ and $\mathbf{X} = (X_0, \dots, X_T)'$ where $T = 250.$ The data are simulated such that
+
+1.  $X_i \overset{iid}{\sim} N(0, 1),$
+
+2.  $\theta_t | \theta_{t-1}, \dots, \theta_0, \mathbf{X} \sim PN(\mu_t, \mathbf{I}_2)$ where $\mu_t' = \mu + \mathbf{x}_t \mathbf{B} + l_{t-1} \mathbf{u}_{t-1} \Phi,$ the prior angle can be represented by the unit vector $\mathbf{u}_{t-1} = (\cos\theta_{t-1}, \sin\theta_{t-1})'$ with latent length $l_{t-1},$
+
+    a\. $\theta_0 \sim PN(\mu_0, \mathbf{I}_2)$ where $\mu_0' = \mu + \mathbf{x}_0 \mathbf{B}$ for $\mathbf{B} \in \mathbb{R}^{1 \times 2},$ $\Phi \in \mathbb{R}^{2\times 2}.$
+
+    b\. By the definition of the projected normal distribution and given the latent length $l_t,$ the vector $\mathbf{w}_t = l_t \mathbf{u}_t \sim N_2(\mu_t, \mathbf{I}_2).$
+
+3.  The response time series $\mathbf{Y}$ follows an ARX(1) process with linear predictors $x_t, \cos\theta_t, \sin\theta_t$ $y_t | x_t, \theta_t, y_{t-1}, \dots, y_0 \sim N(\mu_{t,y}, \sigma_y^2),$ where $\mu_{t,y} = (1, x_t, \cos\theta_t, \sin\theta_t)\beta_y + \phi_{1y} y_{t-1}$ and $y_0 | x_t, \theta_t \sim N(\mu_{0,y}, \sigma_y^2)$ with $\mu_{0,y} = (1, x_0, \cos\theta_0, \sin\theta_0)\beta_y.$
+
+To simulate the data, let:
+
+- $\mu = (1,0)'$
+
+- $\mathbf{B} = (4 ~~~~ -0.5)$
+
+- $\Phi = \begin{pmatrix}0.5 & 0 \\ 0 & 0.5\end{pmatrix}$
+
+- $\beta_y = (0, 1, 5, -0.5)'$
+
+- $\phi_{1y} = 0.5$
+
+- $\sigma_y^2 = 0.25^2$
+
+The following code chunk simulates the data which is displayed in @fig-angular-ts.
+
+```{r}
+#| label: simulate-ts-data
+
+library(pnregstan)
+library(imputeangles)
+library(mice)
+library(ggplot2)
+library(dplyr)
+library(latex2exp)
+
+set.seed(9684)
+
+T_len <- 250
+
+mu <- c(1,0)
+B <- matrix(c(4, -0.5), nrow = 1)
+Phi <- matrix(c(0.5, 0, 0, 0.5), nrow = 2)
+beta_y <- c(0, 1, 5, -0.5)
+phi_1y <- 0.5
+sigma_y <- 0.25
+
+X <- matrix(rnorm(T_len), nrow = T_len)
+df <- pn_arx_sim_data(N = T_len, mu_0 = mu, B_vec = as.vector(B),
+                      Psi_vec = as.vector(Phi), X = X)
+df$t <- 1:T_len
+
+# Create predictor matrix for Y where U1 is cos(theta) and U2 is sin(theta)
+X_mat <- cbind(rep(1, T_len), df$X1, df$U1, df$U2)
+df$Y <- arima.sim(list(ar = c(0.5)), n = T_len, sd = sigma_y)
+df$Y <- (df$Y + X_mat %*% beta_y)[,1]
+
+df |> head()
+```
+
+```{r}
+#| label: fig-angular-ts
+#| layout: [[48, -4, 48], [48, -4, 48]]
+#| fig-cap: The angular time series $\theta_t$ plotted against $X_t$ and $Y_t$ for $t = 0, \dots, 250$.
+#| fig-subcap: 
+#|   - Time series of the response $Y.$
+#|   - Angular time series of $\theta.$
+#|   - Scatterplot of $\theta$ by $X.$
+#|   - Scatterplot of $Y$ by $\theta$
+#| fig-height: 3.5
+#| fig-width: 7
+#| echo: false
+
+theme_set(theme_bw())
+
+ggplot(df, aes(t, Y)) +
+    geom_line()+
+      labs(x = "t", y = TeX("$Y$"))
+
+rad <- 0.25
+ggplot(df, aes(t, theta, color = theta)) +
+    geom_segment(aes(x = t, xend = t + rad*cos(theta),
+                     y = theta, yend = theta + rad*sin(theta)),
+                 arrow = arrow(length = unit(2, "mm")))  +
+      labs(x = "t", y = TeX("$\\theta$")) +
+      scale_y_continuous(breaks  = c(seq(-pi, pi, pi)), 
+                    labels = c(TeX("$-\\pi$"), "0", TeX("$\\pi$"))) +
+      scale_color_gradient2(low = "tomato", mid = "dodgerblue", high = "tomato",
+                            midpoint = 0,
+                          limits = c(-pi, pi),
+                          breaks = c(-pi, 0, pi),
+                          labels = c(TeX("$-\\pi$"), "0", TeX("$\\pi$")),
+                          name = TeX("$\\theta$"))
+
+ggplot(df, aes(X1, theta)) +
+    geom_point() +
+      labs(x = "X", y = TeX("$\\theta$")) +
+      scale_y_continuous(breaks  = c(seq(-pi, pi, pi)), 
+                    labels = c(TeX("$-\\pi$"), "0", TeX("$\\pi$")))
+
+ggplot(df, aes(theta, Y)) +
+    geom_point() +
+      labs(y = "Y", x = TeX("$\\theta$")) +
+      scale_x_continuous(breaks  = c(seq(-pi, pi, pi)), 
+                    labels = c(TeX("$-\\pi$"), "0", TeX("$\\pi$")))
+```
+
+Next, I impose missingness on 15% of observations of $\theta$ completely at random. The incomplete angular time series is illustrated in @fig-miss-theta. Vertical red bars correspond to missing angular observations.
+
+```{r}
+#| label: sim-missing
+
+mis_ind <- sample(T_len, size = floor(0.15 * T_len), replace = FALSE)
+
+df_inc <- df
+df_inc$theta <- df$theta
+df_inc$theta[mis_ind] <- NA
+df_inc$U1[mis_ind] <- NA
+df_inc$U2[mis_ind] <- NA
+```
+
+```{r}
+#| label: fig-miss-theta
+#| fig-cap: Missingness in $\theta$ represented by red vertical bars.
+#| fig-height: 2
+#| fig-width: 7
+#| echo: false
+
+rad <- 0.25
+df |>
+    filter(
+        !is.na(theta)
+    ) |>
+    ggplot(aes(t, theta, color = theta)) +
+        geom_segment(aes(x = t, xend = t + rad*cos(theta),
+                         y = theta, yend = theta + rad*sin(theta)),
+                     arrow = arrow(length = unit(2, "mm")))  +
+        annotate("rect",
+                 xmin = mis_ind - 0.5, xmax = mis_ind + 0.5,
+                 ymin = -Inf, ymax = Inf,
+                 fill = "red", alpha = 0.25) +
+          labs(x = "t", y = TeX("$\\theta$")) +
+          scale_y_continuous(breaks  = c(seq(-pi, pi, pi)), 
+                        labels = c(TeX("$-\\pi$"), "0", TeX("$\\pi$"))) +
+          scale_color_gradient2(low = "tomato", mid = "dodgerblue", high = "tomato",
+                                midpoint = 0,
+                              limits = c(-pi, pi),
+                              breaks = c(-pi, 0, pi),
+                              labels = c(TeX("$-\\pi$"), "0", TeX("$\\pi$")),
+                              name = TeX("$\\theta$"))
+```
+
+To use `mice.impute.pnarxinc()` to impute the angles with the `mice()` function the methods vector and predictor matrix must be customized. The format for each of these can be obtained using a 0 cycle run of `mice()`. The default imputation method can be set by the `method` argument as `"pnarxinc"` which will call `mice.impute.pnarxinc()` for the imputations. The imputation methods for `U1` ($\cos\theta$) and `U2` ($\sin\theta$) must be changed to passive imputation with the syntax `~cos(theta)` and `~sin(theta)` respectively. Additionally, time `t`, the fully oberved angular data `theta`, and the unit vector components `U1` and `U2` must be excluded from the imputation model using the predictor matrix. Each row of the predictor matrix corresponds to a univariate imputation model where the row name is the response and the columns with a `1` are included in the imputation model.
+
+```{r}
+#| label: make-methods-pmat
+
+imp0 <- mice(df_inc, maxit = 0, method = "pnarxinc")
+
+mtds <- imp0$method
+mtds["U1"] <- "~cos(theta)"
+mtds["U2"] <- "~sin(theta)"
+mtds["theta"] <- "pnarxinc"
+mtds
+
+p_mat <- imp0$predictorMatrix
+p_mat[,c("theta")] <- 0
+p_mat[c("U1", "U2"), "theta"] <- 1
+p_mat["theta", c("t", "U1", "U2")] <- 0
+p_mat["theta", c("X1", "Y")] <- 1
+p_mat
+```
+
+With the correctly specified methods vector and predictor matrix, I can now call `mice()` to generate the angular time series imputations. I will use a small number of imputations, $M = 5$ with ten cycles of MICE for brevity and exposition.
+
+```{r}
+#| label: run-mice
+#| echo: false
+#| eval: false
+
+imp <- mice(df_inc, m = 5, maxit = 10, method = mtds, predictorMatrix = p_mat, printFlag = TRUE)
+
+saveRDS(imp, "data/imps.rds")
+```
+
+```{r}
+#| label: run-mice-no-run
+#| eval: false
+#| echo: true
+
+imp <- mice(df, m = 5, maxit = 5, 
+            method = mtds, 
+            predictorMatrix = p_mat, 
+            printFlag = TRUE)
+```
+
+```{r}
+#| label: load-imps 
+#| echo: false
+
+imp <- readRDS("data/imps.rds")
+```
+
+```{r}
+#| label: fig-imps
+#| fig-cap: Angular imputation after mice are plotted in pink while observed data are plotted in blue.
+#| fig-height: 4
+#| fig-width: 7
+plot_angular_imputations(imp, r = 0.25, by_id = FALSE, overlay = TRUE)
+```
+
+Imputations are displayed in @fig-imps. Each unit circle corresponds to an imputation with imputation 0 being the original incomplete data. The observed data are plotted as blue points while imputations are plotted as pink points. Due to overplotting, some points can be difficult to see on the circle. A closer look at the imputations and observed values for the observations from time 150 to time 200 are displayed in @fig-imp-close-up. In this plot, vertical red rectangles again correspond to missing observations, black vectors are observed angles, and colorful vectors are imputed angles. In this plot we can see that within each missing observation rectangle, imputations are closely clustered for most time indices and for times 162, 163, and 166, the angular imputations wrap around the circular interval and appear near the other bound at the top/bottom of the plot.
+
+```{r}
+#| label: fig-imp-close-up
+#| fig-cap: A zoomed in look at the imputed time series for times 150 to 200. Red rectangles correspond to missing observations.
+#| echo: false
+#| fig-height: 3
+#| fig-width: 7
+long_imp <- complete(imp, "long", include = TRUE)
+
+ggplot(long_imp[which(long_imp$.id %in% 150:200),], aes(t, theta, color = as.factor(.imp))) +
+        geom_segment(aes(x = t, xend = t + rad*cos(theta),
+                         y = theta, yend = theta + rad*sin(theta)),
+                     arrow = arrow(length = unit(2, "mm")))  +
+        geom_segment(data = df_inc, aes(x = t, xend = t + rad*cos(theta),
+                         y = theta, yend = theta + rad*sin(theta)),
+                     arrow = arrow(length = unit(2, "mm")),
+                     color = "black")  +
+        annotate("rect",
+                 xmin = mis_ind - 0.5, xmax = mis_ind + 0.5,
+                 ymin = -Inf, ymax = Inf,
+                 fill = "red", alpha = 0.25) +
+          labs(x = "t", y = TeX("$\\theta$")) +
+        scale_color_manual(name = "Imp",
+                           values = c("black", "magenta", "tomato",
+                                      "goldenrod", "dodgerblue", "forestgreen"),
+                           labels = c("Observed", paste0("Imp ", 1:5))) +
+          scale_y_continuous(breaks  = c(seq(-pi, pi, pi)), 
+                        labels = c(TeX("$-\\pi$"), "0", TeX("$\\pi$"))) +
+        xlim(c(150, 200))
+```
+
+## Use in Simulation Studies
+
+The code for the simulation studies performed for my dissertation is stored in three GitHub repositories:
+
+1.  [ch1-mi-sim](https://github.com/benjamin-stockton/ch1-mi-sim)
+2.  [ch2-ts-mi-sim](https://github.com/benjamin-stockton/ch2-ts-mi-sim)
+3.  [ch3-spat-mi-sim](https://github.com/benjamin-stockton/ch3-spat-mi-sim)
+
+All three follow the same general structure:
+
+- R scripts for the simulation functions are stored in `R/` along with the scripts used to create the simulation scripts from templates, process results, and create some summary tables and figures.
+
+- Simulation script templates are stored in `tmpls/`. These templates are filled using settings from a pre-specified settings data frame to create simulation scripts to be run on the HPC.
+
+- Simulation scripts created from the templates are stored in `sim_scripts/` .
+
+- Bash scripts to batch run the simulation scripts using custom settings on the HPC are stored in `bash`.
+
+Taking the time series simulations in `ch2-ts-mi-sim` as an example, the simulation scripts generated by the template `mar-ts-mi-sim.tmpl` use four main functions stored in separate R scripts:
+
+1.  `generate_data()` which simulates data for each simulation iteration. This is made repeatable by setting a seed for the first iteration.
+2.  `impute()` which performs complete case analysis for independent or spatial observations, LOCF imputation for time series imputations, and calls `mice` and `imputeangles` for multiple imputation of the angular data.
+3.  `analysis()` which performs the completed data analysis on each of the imputed data sets then returns combined parameter estimates using Rubin's rules [@rubinMultipleImputationNonresponse1987].
+4.  `utils` contains a function to assist with writing the output.
+
+The way `mice`, `imputeangles`, and `pnregstan` interact is the same seen above in the working example and happens within the `impute()` function.
+
+\newpage
+
+``` r
+# load packages
+library(mice)
+library(imputeangles) # loads the required pnregstan as well
+
+# source helpers
+file_path <- file.path("R")
+source(file.path(file_path, "generate_data.R"))
+source(file.path(file_path, "impute.R"))
+source(file.path(file_path, "analysis.R"))
+source(file.path(file_path, "utils.R"))
+
+# From command line get the following arguments
+N_sim <- 100 # Number of simulation iterations
+N_sample <- 250 # Sample size
+init_seed <- 1234 # Initial seed
+M <- 25 # Number of imputations
+pop_pars <- list(
+    mu_0 = c(0,0),
+    B_vec = c(0, 0.3, 0, -0.5),
+    Psi_vec = c(0.95, -.02, -.02, .95),
+    Sigma_vec = c(1,0,0,1),
+    beta_y = c(5, 1, 0, 0.5, -0.25),
+    sigma_y = 0.5,
+    psi_y = 0.95
+) # population parameters to draw samples from
+miss_pars <- list(
+    freq = c(1),
+    mech = "MAR",
+    p_miss = 0.25
+) # Missingness mechanism parameters (also controls MAR/MNAR)
+
+methods <- c("complete", "locf", "vmreg", "pnregid", "pnarxid", "pnarxinc")
+
+x1 <- parallel::mclapply(1:N_sim, mc.cores = 125, function(x) {
+                    
+   sample_data <- generate_data(N_sample, pop_pars)
+   
+   inc_data <- impose_missingness(sample_data, 
+                                  freq = miss_pars$freq, 
+                                  mech = miss_pars$mech, 
+                                  p_miss = miss_pars$p_miss)
+   prop_miss <- apply(as.matrix(inc_data[,2:5]), 2, function(i) {mean(is.na(i))})
+   
+   iter_res <- lapply(methods, function(mtd) {
+       if (mtd == "complete") {
+         res_ar <- arx_analysis(sample_data)
+         res_ar$prop_miss <- 0
+       }
+       else if (mtd == "locf") {
+         imp_data <- impute(inc_data, l_method = "locf", c_method = mtd, M = M, maxit = 1)
+         res <- arx_analysis(imp_data)
+         res$prop_miss <- c(0, 0, prop_miss)
+       }
+       else {
+         imp_data <- impute(inc_data, l_method = "pmm", c_method = mtd, M = M, maxit = 5)
+         res <- arx_analysis(imp_data)
+         res$prop_miss <- c(0, 0, prop_miss)
+       }
+       res$analysis_model <- "arx"
+       
+       res$par_val <- c(pop_pars$psi_y, pop_pars$beta_y)
+       res$iter <- x
+       res$method <- mtd
+       return(res)
+   })
+   
+   iter_res |> 
+       dplyr::bind_rows() -> results
+   
+   return(results)
+})
+
+out_path <- file.path("sim-results")
+
+saveRDS(x1, file = paste0(out_path, "/sim-results-mar-ts-mi-", 
+                          Sys.Date(), "-sim_setting-", 3, ".rds"))
+```
+
+## References {.unnumbered}

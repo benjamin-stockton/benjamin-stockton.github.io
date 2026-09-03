@@ -13,8 +13,7 @@ link-external-newwindow: true
 
 - Interrupted Time Series Analysis for Count Data with Nuisance Interruptions
 
-    - [arXiv preprint](https://doi.org/10.48550/
-arXiv.2607.19493){target="_blank"}
+    - [arXiv preprint](https://doi.org/10.48550/arXiv.2607.19493){target="_blank"}
 
 - Projected Gaussian Process Imputation for Incomplete Angular Spatial Data - [GitHub](https://github.com/benjamin-stockton/inc-spatial-angles){target="_blank"}
 
