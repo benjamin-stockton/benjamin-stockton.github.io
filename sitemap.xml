@@ -2,58 +2,62 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://benjamin-stockton.github.io/publications.html</loc>
-    <lastmod>2026-08-11T14:36:08.566Z</lastmod>
+    <lastmod>2026-09-03T15:12:38.276Z</lastmod>
   </url>
   <url>
     <loc>https://benjamin-stockton.github.io/posts/welcome/index.html</loc>
-    <lastmod>2026-08-11T14:36:08.559Z</lastmod>
+    <lastmod>2026-09-03T15:12:38.269Z</lastmod>
   </url>
   <url>
-    <loc>https://benjamin-stockton.github.io/posts/local-llm-pt-2/local-llm-pt-2.html</loc>
-    <lastmod>2026-08-11T14:36:08.308Z</lastmod>
-  </url>
-  <url>
-    <loc>https://benjamin-stockton.github.io/posts/intro-to-stan/intro_to_stan.html</loc>
-    <lastmod>2026-08-11T14:36:08.220Z</lastmod>
-  </url>
-  <url>
-    <loc>https://benjamin-stockton.github.io/posts/imp-data-viz/imp-data-viz.html</loc>
-    <lastmod>2026-08-11T14:36:08.195Z</lastmod>
-  </url>
-  <url>
-    <loc>https://benjamin-stockton.github.io/posts/directions-data-viz/directions-data-viz.html</loc>
-    <lastmod>2026-08-11T14:36:08.159Z</lastmod>
-  </url>
-  <url>
-    <loc>https://benjamin-stockton.github.io/index.html</loc>
-    <lastmod>2026-08-11T14:36:08.157Z</lastmod>
-  </url>
-  <url>
-    <loc>https://benjamin-stockton.github.io/about.html</loc>
-    <lastmod>2026-08-11T14:36:07.888Z</lastmod>
-  </url>
-  <url>
-    <loc>https://benjamin-stockton.github.io/blog.html</loc>
-    <lastmod>2026-08-11T14:36:07.888Z</lastmod>
-  </url>
-  <url>
-    <loc>https://benjamin-stockton.github.io/posts/bayesian-model-averaging/bma.html</loc>
-    <lastmod>2026-08-11T14:36:08.159Z</lastmod>
-  </url>
-  <url>
-    <loc>https://benjamin-stockton.github.io/posts/imputeangles/index.html</loc>
-    <lastmod>2026-08-11T14:36:08.203Z</lastmod>
-  </url>
-  <url>
-    <loc>https://benjamin-stockton.github.io/posts/local-lllm-agent-experiment/local-llm-experiment.html</loc>
-    <lastmod>2026-08-11T14:36:08.308Z</lastmod>
+    <loc>https://benjamin-stockton.github.io/posts/r-package-overview/r-package-overview.html</loc>
+    <lastmod>2026-09-03T15:12:38.034Z</lastmod>
   </url>
   <url>
     <loc>https://benjamin-stockton.github.io/posts/miss-mech-notes/miss-mech-notes.html</loc>
-    <lastmod>2026-08-11T14:36:08.309Z</lastmod>
+    <lastmod>2026-09-03T15:12:38.009Z</lastmod>
+  </url>
+  <url>
+    <loc>https://benjamin-stockton.github.io/posts/local-lllm-agent-experiment/local-llm-experiment.html</loc>
+    <lastmod>2026-09-03T15:12:38.008Z</lastmod>
+  </url>
+  <url>
+    <loc>https://benjamin-stockton.github.io/posts/imputeangles/index.html</loc>
+    <lastmod>2026-09-03T15:12:37.906Z</lastmod>
+  </url>
+  <url>
+    <loc>https://benjamin-stockton.github.io/posts/bayesian-model-averaging/bma.html</loc>
+    <lastmod>2026-09-03T15:12:37.857Z</lastmod>
+  </url>
+  <url>
+    <loc>https://benjamin-stockton.github.io/blog.html</loc>
+    <lastmod>2026-09-03T15:12:37.579Z</lastmod>
+  </url>
+  <url>
+    <loc>https://benjamin-stockton.github.io/about.html</loc>
+    <lastmod>2026-09-03T15:12:37.579Z</lastmod>
+  </url>
+  <url>
+    <loc>https://benjamin-stockton.github.io/index.html</loc>
+    <lastmod>2026-09-03T15:12:37.856Z</lastmod>
+  </url>
+  <url>
+    <loc>https://benjamin-stockton.github.io/posts/directions-data-viz/directions-data-viz.html</loc>
+    <lastmod>2026-09-03T15:12:37.857Z</lastmod>
+  </url>
+  <url>
+    <loc>https://benjamin-stockton.github.io/posts/imp-data-viz/imp-data-viz.html</loc>
+    <lastmod>2026-09-03T15:12:37.895Z</lastmod>
+  </url>
+  <url>
+    <loc>https://benjamin-stockton.github.io/posts/intro-to-stan/intro_to_stan.html</loc>
+    <lastmod>2026-09-03T15:12:37.924Z</lastmod>
+  </url>
+  <url>
+    <loc>https://benjamin-stockton.github.io/posts/local-llm-pt-2/local-llm-pt-2.html</loc>
+    <lastmod>2026-09-03T15:12:38.008Z</lastmod>
   </url>
   <url>
     <loc>https://benjamin-stockton.github.io/projects.html</loc>
-    <lastmod>2026-08-11T14:36:08.565Z</lastmod>
+    <lastmod>2026-09-03T15:12:38.276Z</lastmod>
   </url>
 </urlset>
