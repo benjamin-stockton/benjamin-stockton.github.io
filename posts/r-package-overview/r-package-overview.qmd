@@ -29,20 +29,20 @@ format:
     #         \usepackage{amsfonts}
     #         \usepackage{amsmath}
     #         \usepackage[ruled]{algorithm2e}
-    pdf:
-        number-sections: false
-        number-depth: 2
-        documentclass: article
-        keep-tex: true
-        linkcolor: "blue"
-        geometry: 
-            - top=1in
-            - left=1in
-            - right=1in
-            - bottom=1in
-            - letterpaper
-        # cite-method: natbib
-        # biblio-style: authoryear
+    # pdf:
+    #     number-sections: false
+    #     number-depth: 2
+    #     documentclass: article
+    #     keep-tex: true
+    #     linkcolor: "blue"
+    #     geometry: 
+    #         - top=1in
+    #         - left=1in
+    #         - right=1in
+    #         - bottom=1in
+    #         - letterpaper
+    #     # cite-method: natbib
+    #     # biblio-style: authoryear
 editor: source
 execute: 
   cache: true
