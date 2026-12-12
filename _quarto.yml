@@ -8,6 +8,7 @@ project:
     - /files/*.md
   render:
     - "*.qmd"
+    - "!posts/drafts/fwar-distribution/analysis-plans/archive/**"
 
 website:
   title: "Ben Stockton's Stats Site"

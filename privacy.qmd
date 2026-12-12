@@ -1,0 +1,8 @@
+---
+title: "Privacy Policy"
+search: false
+---
+
+This applies to my personal rclone app, which only I use. It accesses my
+Google Drive to upload and manage my files. Access tokens are stored on my
+own computer. No data is collected, sold, or shared with anyone.

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.38">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -12,10 +12,13 @@
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -37,18 +40,19 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-listing/quarto-listing.js"></script>
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-0a6b7249c26820e032cb0bd839ff02b1.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-12be3423a23ad3ae83003c80f294fe5a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-4980a99bfd9f6b6ab1c020e2c2b5ab9c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-12be3423a23ad3ae83003c80f294fe5a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-3f40ffa8ea57481d80cb13aa21f6a369.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-dd23f1991d5d751c5ddd86fd7f8b0ded.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-3f40ffa8ea57481d80cb13aa21f6a369.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -98,12 +102,6 @@ ul.task-list li input[type="checkbox"] {
       window['quarto-listing-loaded']();
     }
   });
-
-  window.addEventListener('hashchange',() => {
-    if (window['quarto-listing-loaded']) {
-      window['quarto-listing-loaded']();
-    }
-  })
   </script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
@@ -143,7 +141,7 @@ window.Quarto = {
 <meta name="twitter:card" content="summary">
 </head>
 
-<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -166,6 +164,7 @@ window.Quarto = {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -195,13 +194,19 @@ window.Quarto = {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -296,6 +301,7 @@ window.Quarto = {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -305,6 +311,7 @@ window.Quarto = {
         return;
       const alternate = e.matches
       toggleColorMode(alternate);
+      refreshSafariScrollbar();
       localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
       toggleGiscusIfUsed(alternate, darkModeDefault);
     });
@@ -318,15 +325,14 @@ window.Quarto = {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top quarto-banner">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
     <span class="navbar-title">Ben Stockton’s Stats Site</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -362,8 +368,9 @@ window.Quarto = {
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -391,7 +398,7 @@ window.Quarto = {
         
     <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(10)</span></div><div class="category" data-category="YW5ndWxhci1kYXRh">angular-data <span class="quarto-category-count">(4)</span></div><div class="category" data-category="YmF5ZXNpYW4tYW5hbHlzaXM=">bayesian-analysis <span class="quarto-category-count">(3)</span></div><div class="category" data-category="Y29tcHV0YXRpb24=">computation <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGF0YS12aXo=">data-viz <span class="quarto-category-count">(2)</span></div><div class="category" data-category="ZW5zZW1ibGUtbGVhcm5pbmc=">ensemble-learning <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZXhhbXBsZQ==">example <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bGxt">llm <span class="quarto-category-count">(2)</span></div><div class="category" data-category="bG9jYWwtYWk=">local-ai <span class="quarto-category-count">(2)</span></div><div class="category" data-category="bWFjaGluZS1sZWFybmluZw==">machine-learning <span class="quarto-category-count">(2)</span></div><div class="category" data-category="bWlzc2luZy1kYXRh">missing-data <span class="quarto-category-count">(4)</span></div><div class="category" data-category="bmV3cw==">news <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ci1wYWNrYWdl">r-package <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ci1wYWNrYWdlcw==">r-packages <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c3RhdGlzdGljcw==">statistics <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dHV0b3JpYWw=">tutorial <span class="quarto-category-count">(2)</span></div></div></div>
 <!-- main -->
-<main class="content quarto-banner-title-block column-page-left" id="quarto-document-content">
+<main class="content quarto-banner-title-block column-page-left" id="quarto-document-content" tabindex="-1">
 
 
 
@@ -404,18 +411,18 @@ window.Quarto = {
 
 <div class="quarto-listing quarto-listing-container-default" id="listing-listing">
 <div class="list quarto-listing-default">
-<div class="quarto-post image-right" data-index="0" data-categories="bG9jYWwtYWklMkNsbG0lMkNtYWNoaW5lLWxlYXJuaW5n" data-listing-date-sort="1785211200000" data-listing-file-modified-sort="1785266801741" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1230">
-<div class="thumbnail"><a href="./posts/local-llm-pt-2/local-llm-pt-2.html" class="no-external">
+<div class="quarto-post image-right" data-index="0" data-categories="bG9jYWwtYWklMkNsbG0lMkNtYWNoaW5lLWxlYXJuaW5n" data-listing-date-sort="1785211200000" data-listing-file-modified-sort="1790606603652" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1231">
+<div class="thumbnail"><a href="./posts/local-llm-pt-2/local-llm-pt-2.html" class="no-external-icon">
 
 <p class="card-img-top"><img loading='lazy' src="/images/campsite.jpg"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/local-llm-pt-2/local-llm-pt-2.html" class="no-external">A Follow-up on My Short Local Agentic LLM Experiment</a>
+<a href="./posts/local-llm-pt-2/local-llm-pt-2.html" class="no-external-icon">A Follow-up on My Short Local Agentic LLM Experiment</a>
 </h3>
 <div class="listing-subtitle">
-<a href="./posts/local-llm-pt-2/local-llm-pt-2.html" class="no-external">Part 2: Maybe there is something useful here?</a>
+<a href="./posts/local-llm-pt-2/local-llm-pt-2.html" class="no-external-icon">Part 2: Maybe there is something useful here?</a>
 </div>
 <div class="listing-categories">
 
@@ -426,12 +433,14 @@ window.Quarto = {
 <div class="listing-category" onclick="window.quartoListingCategory('bWFjaGluZS1sZWFybmluZw=='); return false;">machine-learning</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/local-llm-pt-2/local-llm-pt-2.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/local-llm-pt-2/local-llm-pt-2.html" class="no-external-icon">
 Local models are closer to being useful that I thought. It turns out the harness, tools, and how I prompt the agent matter <strong>a lot</strong>. Local models can complete about 80% of the…
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/local-llm-pt-2/local-llm-pt-2.html" class="no-external">
+<a href="./posts/local-llm-pt-2/local-llm-pt-2.html" class="no-external-icon">
 <div class="listing-date">
 2026-07-28
 </div>
@@ -441,18 +450,18 @@ Ben Stockton
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="1" data-categories="bG9jYWwtYWklMkNsbG0lMkNtYWNoaW5lLWxlYXJuaW5n" data-listing-date-sort="1783396800000" data-listing-file-modified-sort="1783436995004" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="101" data-listing-word-count-sort="20010">
-<div class="thumbnail"><a href="./posts/local-lllm-agent-experiment/local-llm-experiment.html" class="no-external">
+<div class="quarto-post image-right" data-index="1" data-categories="bG9jYWwtYWklMkNsbG0lMkNtYWNoaW5lLWxlYXJuaW5n" data-listing-date-sort="1783396800000" data-listing-file-modified-sort="1790606603652" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="101" data-listing-word-count-sort="20010">
+<div class="thumbnail"><a href="./posts/local-lllm-agent-experiment/local-llm-experiment.html" class="no-external-icon">
 
 <p class="card-img-top"><img loading='lazy' src="/images/campsite.jpg"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/local-lllm-agent-experiment/local-llm-experiment.html" class="no-external">A Short Local Agentic LLM Experiment</a>
+<a href="./posts/local-lllm-agent-experiment/local-llm-experiment.html" class="no-external-icon">A Short Local Agentic LLM Experiment</a>
 </h3>
 <div class="listing-subtitle">
-<a href="./posts/local-lllm-agent-experiment/local-llm-experiment.html" class="no-external">Revising a Quarto notebook with machine learning classifier examples</a>
+<a href="./posts/local-lllm-agent-experiment/local-llm-experiment.html" class="no-external-icon">Revising a Quarto notebook with machine learning classifier examples</a>
 </div>
 <div class="listing-categories">
 
@@ -463,12 +472,14 @@ Ben Stockton
 <div class="listing-category" onclick="window.quartoListingCategory('bWFjaGluZS1sZWFybmluZw=='); return false;">machine-learning</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/local-lllm-agent-experiment/local-llm-experiment.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/local-lllm-agent-experiment/local-llm-experiment.html" class="no-external-icon">
 Local models are no where near ready for anything beyond lossily summarizing text. They certainly aren’t ready for use as agentic models for data science-y tasks even as…
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/local-lllm-agent-experiment/local-llm-experiment.html" class="no-external">
+<a href="./posts/local-lllm-agent-experiment/local-llm-experiment.html" class="no-external-icon">
 <div class="listing-date">
 2026-07-07
 </div>
@@ -478,19 +489,16 @@ Ben Stockton
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="2" data-categories="YmF5ZXNpYW4tYW5hbHlzaXMlMkNlbnNlbWJsZS1sZWFybmluZw==" data-listing-date-sort="1776830400000" data-listing-file-modified-sort="1776883499989" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1735">
-<div class="thumbnail"><a href="./posts/bayesian-model-averaging/bma.html" class="no-external">
+<div class="quarto-post image-right" data-index="2" data-categories="YmF5ZXNpYW4tYW5hbHlzaXMlMkNlbnNlbWJsZS1sZWFybmluZw==" data-listing-date-sort="1776830400000" data-listing-file-modified-sort="1790606601707" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1735">
+<div class="thumbnail"><a href="./posts/bayesian-model-averaging/bma.html" class="no-external-icon">
 
 <p class="card-img-top"><img loading='lazy' src="posts/bayesian-model-averaging/cherry_blossoms.jpg" alt="Cherry blossoms at the West Haven Train Station."  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/bayesian-model-averaging/bma.html" class="no-external">Ensemble Learning: Bayesian Model Averaging, Superlearner, Stacking, and BART</a>
+<a href="./posts/bayesian-model-averaging/bma.html" class="no-external-icon">Ensemble Learning: Bayesian Model Averaging, Superlearner, Stacking, and BART</a>
 </h3>
-<div class="listing-subtitle">
-<a href="./posts/bayesian-model-averaging/bma.html" class="no-external"></a>
-</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('YmF5ZXNpYW4tYW5hbHlzaXM='); return false;">bayesian-analysis</div>
@@ -498,12 +506,14 @@ Ben Stockton
 <div class="listing-category" onclick="window.quartoListingCategory('ZW5zZW1ibGUtbGVhcm5pbmc='); return false;">ensemble-learning</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/bayesian-model-averaging/bma.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/bayesian-model-averaging/bma.html" class="no-external-icon">
 In my research, ensemble learning keeps popping up in different ways and in different forms. In this post, I’ll talk about ensemble learning in general and three types in…<!-- I also have a comment on a connection to multiple imputation at the very end. -->
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/bayesian-model-averaging/bma.html" class="no-external">
+<a href="./posts/bayesian-model-averaging/bma.html" class="no-external-icon">
 <div class="listing-date">
 2026-04-22
 </div>
@@ -513,19 +523,16 @@ Ben
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="3" data-categories="ZGF0YS12aXolMkNtaXNzaW5nLWRhdGElMkNhbmd1bGFyLWRhdGE=" data-listing-date-sort="1771563600000" data-listing-file-modified-sort="1771623527592" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="21" data-listing-word-count-sort="4149">
-<div class="thumbnail"><a href="./posts/imp-data-viz/imp-data-viz.html" class="no-external">
+<div class="quarto-post image-right" data-index="3" data-categories="ZGF0YS12aXolMkNtaXNzaW5nLWRhdGElMkNhbmd1bGFyLWRhdGE=" data-listing-date-sort="1771563600000" data-listing-file-modified-sort="1771790077082" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="21" data-listing-word-count-sort="4150">
+<div class="thumbnail"><a href="./posts/imp-data-viz/imp-data-viz.html" class="no-external-icon">
 
 <p class="card-img-top"><img loading='lazy' src="posts/imp-data-viz/imp-data-viz_files/figure-html/fig-scatterplot-comp-1.png"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/imp-data-viz/imp-data-viz.html" class="no-external">Data Visualizations and Diagnostics for Imputed Directional Data</a>
+<a href="./posts/imp-data-viz/imp-data-viz.html" class="no-external-icon">Data Visualizations and Diagnostics for Imputed Directional Data</a>
 </h3>
-<div class="listing-subtitle">
-<a href="./posts/imp-data-viz/imp-data-viz.html" class="no-external"></a>
-</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('ZGF0YS12aXo='); return false;">data-viz</div>
@@ -535,12 +542,14 @@ Ben
 <div class="listing-category" onclick="window.quartoListingCategory('YW5ndWxhci1kYXRh'); return false;">angular-data</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/imp-data-viz/imp-data-viz.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/imp-data-viz/imp-data-viz.html" class="no-external-icon">
 This post is a follow-up to my first post on <code>ggplot2</code>-based data visualization for angular data. In that post, I shared some basic visualizations for angular data that I used…<code></code>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/imp-data-viz/imp-data-viz.html" class="no-external">
+<a href="./posts/imp-data-viz/imp-data-viz.html" class="no-external-icon">
 <div class="listing-date">
 2026-02-20
 </div>
@@ -550,19 +559,16 @@ Ben
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="4" data-categories="ZGF0YS12aXolMkNhbmd1bGFyLWRhdGE=" data-listing-date-sort="1771477200000" data-listing-file-modified-sort="1771623683626" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="14" data-listing-word-count-sort="2705">
-<div class="thumbnail"><a href="./posts/directions-data-viz/directions-data-viz.html" class="no-external">
+<div class="quarto-post image-right" data-index="4" data-categories="ZGF0YS12aXolMkNhbmd1bGFyLWRhdGE=" data-listing-date-sort="1771477200000" data-listing-file-modified-sort="1771790077071" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="14" data-listing-word-count-sort="2703">
+<div class="thumbnail"><a href="./posts/directions-data-viz/directions-data-viz.html" class="no-external-icon">
 
 <p class="card-img-top"><img loading='lazy' src="posts/directions-data-viz/directions-data-viz_files/figure-html/fig-density-1.png"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/directions-data-viz/directions-data-viz.html" class="no-external">Visualizing Directional Data</a>
+<a href="./posts/directions-data-viz/directions-data-viz.html" class="no-external-icon">Visualizing Directional Data</a>
 </h3>
-<div class="listing-subtitle">
-<a href="./posts/directions-data-viz/directions-data-viz.html" class="no-external"></a>
-</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('ZGF0YS12aXo='); return false;">data-viz</div>
@@ -570,12 +576,14 @@ Ben
 <div class="listing-category" onclick="window.quartoListingCategory('YW5ndWxhci1kYXRh'); return false;">angular-data</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/directions-data-viz/directions-data-viz.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/directions-data-viz/directions-data-viz.html" class="no-external-icon">
 Visualizing directional or angular data has been a challenge while writing my dissertation and preparing presentations for the related research. There are a few tools out…<code></code><code></code><code></code><code></code><code></code><sup></sup>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/directions-data-viz/directions-data-viz.html" class="no-external">
+<a href="./posts/directions-data-viz/directions-data-viz.html" class="no-external-icon">
 <div class="listing-date">
 2026-02-19
 </div>
@@ -585,19 +593,16 @@ Ben
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="5" data-categories="bWlzc2luZy1kYXRhJTJDc3RhdGlzdGljcyUyQ2V4YW1wbGU=" data-listing-date-sort="1740027600000" data-listing-file-modified-sort="1770132451610" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="19" data-listing-word-count-sort="3607">
-<div class="thumbnail"><a href="./posts/miss-mech-notes/miss-mech-notes.html" class="no-external">
+<div class="quarto-post image-right" data-index="5" data-categories="bWlzc2luZy1kYXRhJTJDc3RhdGlzdGljcyUyQ2V4YW1wbGU=" data-listing-date-sort="1740027600000" data-listing-file-modified-sort="1771790077089" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="19" data-listing-word-count-sort="3607">
+<div class="thumbnail"><a href="./posts/miss-mech-notes/miss-mech-notes.html" class="no-external-icon">
 
 <p class="card-img-top"><img loading='lazy' src="posts/miss-mech-notes/miss-mech-notes_files/figure-html/fig-miss-mech-1.png"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/miss-mech-notes/miss-mech-notes.html" class="no-external">Missingness Mechanisms</a>
+<a href="./posts/miss-mech-notes/miss-mech-notes.html" class="no-external-icon">Missingness Mechanisms</a>
 </h3>
-<div class="listing-subtitle">
-<a href="./posts/miss-mech-notes/miss-mech-notes.html" class="no-external"></a>
-</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('bWlzc2luZy1kYXRh'); return false;">missing-data</div>
@@ -607,12 +612,14 @@ Ben
 <div class="listing-category" onclick="window.quartoListingCategory('ZXhhbXBsZQ=='); return false;">example</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/miss-mech-notes/miss-mech-notes.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/miss-mech-notes/miss-mech-notes.html" class="no-external-icon">
 In this post, I will go through some brief simulations demonstrating how to induce bias in complete case analysis (CCA) for regression coefficient estimates with incomplete…<span class="citation" data-cites="oberman2023 vanbuuren2018"></span>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/miss-mech-notes/miss-mech-notes.html" class="no-external">
+<a href="./posts/miss-mech-notes/miss-mech-notes.html" class="no-external-icon">
 <div class="listing-date">
 2025-02-20
 </div>
@@ -622,19 +629,16 @@ Ben
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="6" data-categories="bWlzc2luZy1kYXRhJTJDYW5ndWxhci1kYXRhJTJDci1wYWNrYWdlcw==" data-listing-date-sort="1729742400000" data-listing-file-modified-sort="1788448086647" data-listing-date-modified-sort="1788408000000" data-listing-reading-time-sort="383" data-listing-word-count-sort="76514">
-<div class="thumbnail"><a href="./posts/r-package-overview/r-package-overview.html" class="no-external">
+<div class="quarto-post image-right" data-index="6" data-categories="bWlzc2luZy1kYXRhJTJDYW5ndWxhci1kYXRhJTJDci1wYWNrYWdlcw==" data-listing-date-sort="1729742400000" data-listing-file-modified-sort="1790606603653" data-listing-date-modified-sort="1788408000000" data-listing-reading-time-sort="383" data-listing-word-count-sort="76514">
+<div class="thumbnail"><a href="./posts/r-package-overview/r-package-overview.html" class="no-external-icon">
 
 <p class="card-img-top"><img loading='lazy' src="posts/r-package-overview/r-package-overview_files/figure-html/fig-angular-ts-1.png"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/r-package-overview/r-package-overview.html" class="no-external">Incomplete Angular Data R Packages: pnregstan and imputeangles</a>
+<a href="./posts/r-package-overview/r-package-overview.html" class="no-external-icon">Incomplete Angular Data R Packages: pnregstan and imputeangles</a>
 </h3>
-<div class="listing-subtitle">
-<a href="./posts/r-package-overview/r-package-overview.html" class="no-external"></a>
-</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('bWlzc2luZy1kYXRh'); return false;">missing-data</div>
@@ -644,12 +648,14 @@ Ben
 <div class="listing-category" onclick="window.quartoListingCategory('ci1wYWNrYWdlcw=='); return false;">r-packages</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/r-package-overview/r-package-overview.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/r-package-overview/r-package-overview.html" class="no-external-icon">
 <p>In this post, I provide a brief outline of how the R packages pnregstan and imputeangles packages interface with the R package mice to perform imputation of incomplete angular data. The two packages are available on GitHub.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/r-package-overview/r-package-overview.html" class="no-external">
+<a href="./posts/r-package-overview/r-package-overview.html" class="no-external-icon">
 <div class="listing-date">
 2024-10-24
 </div>
@@ -659,19 +665,16 @@ Benjamin Stockton
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="7" data-categories="ci1wYWNrYWdlJTJDdHV0b3JpYWwlMkNiYXllc2lhbi1hbmFseXNpcyUyQ21pc3NpbmctZGF0YSUyQ2FuZ3VsYXItZGF0YQ==" data-listing-date-sort="1708491600000" data-listing-file-modified-sort="1770132535396" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="23" data-listing-word-count-sort="4507">
-<div class="thumbnail"><a href="./posts/imputeangles/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="7" data-categories="ci1wYWNrYWdlJTJDdHV0b3JpYWwlMkNiYXllc2lhbi1hbmFseXNpcyUyQ21pc3NpbmctZGF0YSUyQ2FuZ3VsYXItZGF0YQ==" data-listing-date-sort="1708491600000" data-listing-file-modified-sort="1771790077089" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="23" data-listing-word-count-sort="4507">
+<div class="thumbnail"><a href="./posts/imputeangles/index.html" class="no-external-icon">
 
 <p class="card-img-top"><img loading='lazy' src="posts/imputeangles/index_files/figure-html/fig-miss-map-1.png"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/imputeangles/index.html" class="no-external">How to Use imputeangles</a>
+<a href="./posts/imputeangles/index.html" class="no-external-icon">How to Use imputeangles</a>
 </h3>
-<div class="listing-subtitle">
-<a href="./posts/imputeangles/index.html" class="no-external"></a>
-</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('ci1wYWNrYWdl'); return false;">r-package</div>
@@ -685,12 +688,14 @@ Benjamin Stockton
 <div class="listing-category" onclick="window.quartoListingCategory('YW5ndWxhci1kYXRh'); return false;">angular-data</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/imputeangles/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/imputeangles/index.html" class="no-external-icon">
 In this post, I will provide a brief introduction to using multiple imputation (MI) and then share an example analysis of pitch movement using my <code>imputeangles</code> package.
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/imputeangles/index.html" class="no-external">
+<a href="./posts/imputeangles/index.html" class="no-external-icon">
 <div class="listing-date">
 2024-02-21
 </div>
@@ -700,19 +705,16 @@ Ben Stockton
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="8" data-categories="YmF5ZXNpYW4tYW5hbHlzaXMlMkNjb21wdXRhdGlvbiUyQ3R1dG9yaWFs" data-listing-date-sort="1700110800000" data-listing-file-modified-sort="1770132504650" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="23" data-listing-word-count-sort="4480">
-<div class="thumbnail"><a href="./posts/intro-to-stan/intro_to_stan.html" class="no-external">
+<div class="quarto-post image-right" data-index="8" data-categories="YmF5ZXNpYW4tYW5hbHlzaXMlMkNjb21wdXRhdGlvbiUyQ3R1dG9yaWFs" data-listing-date-sort="1700110800000" data-listing-file-modified-sort="1771790077089" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="23" data-listing-word-count-sort="4480">
+<div class="thumbnail"><a href="./posts/intro-to-stan/intro_to_stan.html" class="no-external-icon">
 
 <p class="card-img-top"><img loading='lazy' src="posts/intro-to-stan/stan_logo.png"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/intro-to-stan/intro_to_stan.html" class="no-external">Getting to know Stan - SWOSC</a>
+<a href="./posts/intro-to-stan/intro_to_stan.html" class="no-external-icon">Getting to know Stan - SWOSC</a>
 </h3>
-<div class="listing-subtitle">
-<a href="./posts/intro-to-stan/intro_to_stan.html" class="no-external"></a>
-</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('YmF5ZXNpYW4tYW5hbHlzaXM='); return false;">bayesian-analysis</div>
@@ -722,12 +724,14 @@ Ben Stockton
 <div class="listing-category" onclick="window.quartoListingCategory('dHV0b3JpYWw='); return false;">tutorial</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/intro-to-stan/intro_to_stan.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/intro-to-stan/intro_to_stan.html" class="no-external-icon">
 To get started, we’ll head over to Stan’s documentation to see how to get set up in R. For this presentation, I’ll use the CmdStan toolchain that’s implemented in R by the <code>cm…</code><span class="citation" data-cites="gabry2023"></span><span class="citation" data-cites="cmdstanp"><em><span></span><span></span></em></span>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/intro-to-stan/intro_to_stan.html" class="no-external">
+<a href="./posts/intro-to-stan/intro_to_stan.html" class="no-external-icon">
 <div class="listing-date">
 2023-11-16
 </div>
@@ -737,30 +741,29 @@ Ben Stockton
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="9" data-categories="bmV3cw==" data-listing-date-sort="1694750400000" data-listing-file-modified-sort="1782833369321" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="1" data-listing-word-count-sort="47">
-<div class="thumbnail"><a href="./posts/welcome/index.html" class="no-external">
+<div class="quarto-post image-right" data-index="9" data-categories="bmV3cw==" data-listing-date-sort="1694750400000" data-listing-file-modified-sort="1790606603658" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="1" data-listing-word-count-sort="47">
+<div class="thumbnail"><a href="./posts/welcome/index.html" class="no-external-icon">
 
 <p class="card-img-top"><img loading='lazy' src="posts/welcome/miller-park.jpg"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="./posts/welcome/index.html" class="no-external">Welcome To My Blog</a>
+<a href="./posts/welcome/index.html" class="no-external-icon">Welcome To My Blog</a>
 </h3>
-<div class="listing-subtitle">
-<a href="./posts/welcome/index.html" class="no-external"></a>
-</div>
 <div class="listing-categories">
 
 <div class="listing-category" onclick="window.quartoListingCategory('bmV3cw=='); return false;">news</div>
 
 </div>
-<div class="delink listing-description"><a href="./posts/welcome/index.html" class="no-external">
+<div class="listing-description">
+<a href="./posts/welcome/index.html" class="no-external-icon">
 Welcome to my blog!
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="./posts/welcome/index.html" class="no-external">
+<a href="./posts/welcome/index.html" class="no-external-icon">
 <div class="listing-date">
 2023-09-15
 </div>
@@ -777,15 +780,50 @@ Ben Stockton
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -864,7 +902,8 @@ Ben Stockton
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -873,8 +912,69 @@ Ben Stockton
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -888,6 +988,7 @@ Ben Stockton
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1050,44 +1151,54 @@ Ben Stockton
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1185,6 +1296,9 @@ Ben Stockton
       }
     }
   });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
 
